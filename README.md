@@ -64,8 +64,9 @@ import os; os.environ["CVTP_DATA_ROOT"] = "/content/drive/MyDrive/cvtp/data"
 ```
 
 
-## ?? 1 ??
+## 모델 1 (전체 생성 판별)
 
-?? ??? ?? ?? ??? ???? CSV ?????????Grad-CAM ????
-[src/models/model1_full_image/README.md](src/models/model1_full_image/README.md)? ?????.
-? ??? ?? ??? `configs/model1_team.yaml`???.
+중고거래 사진이 AI로 생성됐는지 판별합니다. 학습, 평가(CSV), Grad-CAM 히트맵, Gradio 데모 사용법은
+[src/models/model1_full_image/README.md](src/models/model1_full_image/README.md)에 있습니다.
+개발 과정과 실험 결과는 [DEVELOPMENT_LOG.md](src/models/model1_full_image/DEVELOPMENT_LOG.md)에 있습니다.
+팀 데이터 학습 설정은 `configs/model1_team.yaml`입니다.
