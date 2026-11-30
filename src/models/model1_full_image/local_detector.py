@@ -16,6 +16,15 @@ from src.models.model1_full_image.inference import overlay
 TILE = 256
 
 
+def thresholds_for(th, image_size):
+    """Thresholds for a photo of this (width, height): downscaled photos lose camera noise too, so
+    smaller photos use the per-size entries from scripts/calibrate_v6_by_size.py when present."""
+    for entry in sorted(th.get("by_short_side", []), key=lambda e: e["max_short_side"]):
+        if min(image_size) < entry["max_short_side"]:
+            return entry
+    return th
+
+
 def positions(length):
     if length <= TILE:
         return [0]

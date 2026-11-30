@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-from src.models.model1_full_image.local_detector import TILE, positions, scan, tile_heatmap
+from src.models.model1_full_image.local_detector import TILE, positions, scan, thresholds_for, tile_heatmap
 
 
 class MeanBrightness(torch.nn.Module):
@@ -41,6 +41,14 @@ class LocalDetectorTest(unittest.TestCase):
         logits, corners, scanned = scan(MeanBrightness(), checkpoint, torch.device("cpu"), Image.new("RGB", (100, 300)))
         self.assertEqual(min(scanned.size), TILE)
         self.assertEqual(len(logits), len(corners))
+
+    def test_thresholds_follow_photo_short_side(self):
+        th = {"suspicious": 16, "ai": 24, "by_short_side": [{"max_short_side": 1536, "suspicious": 20, "ai": 28},
+                                                            {"max_short_side": 768, "suspicious": 30, "ai": 40}]}
+        self.assertEqual(thresholds_for(th, (683, 512))["suspicious"], 30)
+        self.assertEqual(thresholds_for(th, (1024, 768))["suspicious"], 20)
+        self.assertEqual(thresholds_for(th, (4032, 3024))["suspicious"], 16)
+        self.assertEqual(thresholds_for({"suspicious": 16, "ai": 24}, (683, 512))["ai"], 24)
 
 
 if __name__ == "__main__":
