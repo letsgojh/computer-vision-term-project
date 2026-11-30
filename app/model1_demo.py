@@ -35,7 +35,7 @@ def is_clip(checkpoint_path):
 def build_app(checkpoint_path, thresholds_path, device="auto", version=None, local_checkpoint=None):
     local = None
     if local_checkpoint:
-        from src.models.model1_full_image.local_detector import scan, tile_heatmap
+        from src.models.model1_full_image.local_detector import scan, thresholds_for, tile_heatmap
         local_model = load_detector(local_checkpoint, device)
         # Logit thresholds (not 0-1 probabilities), so not load_thresholds()
         local_th = json.loads((Path(local_checkpoint).resolve().parent.parent / "thresholds.json").read_text(encoding="utf-8"))
@@ -71,8 +71,9 @@ def build_app(checkpoint_path, thresholds_path, device="auto", version=None, loc
         if len(crops) > 1:
             text += f"\n\n이미지 조각 {len(crops)}개 평균 · 최저 {min(crops):.1%} · 최고 {max(crops):.1%}"
         if local is not None:
-            (model_l, ckpt_l, dev_l), th, scan, tile_heatmap = local
+            (model_l, ckpt_l, dev_l), local_th, scan, tile_heatmap = local
             logits, corners, scanned = scan(model_l, ckpt_l, dev_l, image)
+            th = thresholds_for(local_th, scanned.size)
             local_level = "ai" if logits.max() >= th["ai"] else "suspicious" if logits.max() >= th["suspicious"] else "pass"
             overall = max(level, local_level, key=SEVERITY.get)
             text = (f"## {LABELS_KO[overall]}\n\n**전체 생성 판별 (CLIP): {score:.1%}** → {LABELS_KO[level]}  (의심 ≥ {suspicious:.2f}, AI ≥ {ai:.2f})\n\n"
