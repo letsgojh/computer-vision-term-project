@@ -8,8 +8,9 @@
     {
       "max_short_side": 768,
       "calibrated_at": 512,
-      "suspicious": 22.834191894531248,
-      "ai": 28.380783767700194
+      "suspicious": 15.687990951538085,
+      "ai": 28.380783767700194,
+      "rule": "suspicious = 15% / ai = 1% false-alarm rate on real val photos at 512"
     }
   ]
 }
