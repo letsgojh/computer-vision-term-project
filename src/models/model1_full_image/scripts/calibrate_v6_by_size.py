@@ -4,7 +4,8 @@ v6 looks for missing camera noise, which also fades when a real photo is downsca
 thresholds flag many small real photos. Each val real photo (outputs/model1/native_eval_v6/val_real_scores.csv,
 517 photos: COCO, FraudBench real, team val) is downscaled to short side 512 (bicubic, then JPEG
 quality 95 like the team's resize test set; photos already smaller are kept), scored with v6 (max tile
-logit), and the same rule is applied: suspicious = 5%, ai = 1% false alarms on real val photos.
+logit). ai keeps the 1% false-alarm rule; suspicious uses 15% (not 5%) because small photos lose the edit
+traces and missing a fake costs more than asking an honest seller for another photo.
 Writes "by_short_side" into the v6 thresholds.json; local_detector.thresholds_for picks the entry.
 """
 
@@ -53,7 +54,8 @@ def main():
         logits = np.array([scan(model, checkpoint, device, downscale(p, short))[0].max() for p in val.image_path])
         scores[short] = logits
         entries.append({"max_short_side": below, "calibrated_at": short,
-                        "suspicious": float(np.quantile(logits, 0.95)), "ai": float(np.quantile(logits, 0.99))})
+                        "suspicious": float(np.quantile(logits, 0.85)), "ai": float(np.quantile(logits, 0.99)),
+                        "rule": f"suspicious = 15% / ai = 1% false-alarm rate on real val photos at {short}"})
         print(short, entries[-1], flush=True)
     th["by_short_side"] = entries  # photos with short side >= the last max_short_side use the native thresholds
     save_thresholds(th_path, th)
