@@ -23,6 +23,7 @@
 ④ 모델 학습 (모델 1, 모델 2) → outputs/checkpoints/, outputs/predictions/   [src/models]
    모델 3은 학습 없이 점수로 판별 → src/models/model3_TrainingFree/
 ⑤ 평가 · 분석               → outputs/results/   [src/evaluation]
+   실행 입구                 → python -m src.pipeline commands
 ⑥ 약한 유형 보강 → 재학습    → ②로 돌아가 train에만 추가
 ```
 
@@ -39,10 +40,11 @@
     ├── generation/     # ② 가짜 생성
     ├── preprocess/     # ③ 후처리 · split
     ├── models/
-    │   ├── model1_full_image/      # ④ 전체 이미지 분류
-    │   ├── model2_memo/            # ④ 메모 영역 중심
+    │   ├── model1_full_image/      # ④ 전체 이미지 분류. 학습 필요
+    │   ├── model2_memo/            # ④ 메모 영역 중심. 학습 필요
     │   └── model3_TrainingFree/    # 학습 없이 재구성·고주파 점수로 판별
-    └── evaluation/     # ⑤ 평가 · 분석
+    ├── evaluation/     # ⑤ 평가 · 분석
+    └── pipeline/       # 실행 입구. 모델 코드는 호출만 함
 ```
 
 ## 모델 3 (`src/models/model3_TrainingFree`)
@@ -65,23 +67,52 @@ AeroBlade 재구성 오차, RDD 디바이어싱, WaRPAD를 한 검사기로 묶�
 
 ## 환경 설정
 
-Python 3.10 이상.
+Python 3.10 이상. 공통 패키지는 루트 `requirements.txt`입니다. 모델마다 추가로 쓰는 버전은 각 폴더의 `requirements.txt`에 따로 있습니다. 한 환경에 최신 버전으로 덮어쓰지 마세요. 모델 1은 Pillow 13 미만, 모델 2는 Pillow 13과 transformers 5대를 적고 있어 서로 다릅니다.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
+pip install -r src/models/model1_full_image/requirements.txt
 ```
 
-- 로컬(Apple Silicon)에서는 PyTorch `mps` 디바이스를 씁니다.
-- Colab에서는 레포를 클론한 뒤 데이터 경로를 드라이브로 지정합니다.
+모델 2와 모델 3은 필요할 때 해당 폴더의 requirements를 따로 설치합니다. CUDA 빌드 PyTorch가 필요하면 그 폴더 README의 설치 명령을 먼저 실행합니다.
+
+이미지 위치는 환경 변수 `CVTP_DATA_ROOT`입니다. 지정하지 않으면 레포의 `data/`를 봅니다. CSV(`data/splits/`, `metadata/`)는 항상 레포 안을 사용합니다.
+
+```powershell
+$env:CVTP_DATA_ROOT = "D:\공유드라이브\cvtp\data"
+```
+
+Colab에서는 공유 폴더를 드라이브에 연결한 뒤 같은 변수를 바꿉니다.
 
 ```python
-!git clone https://github.com/letsgojh/computer-vision-term-project.git
-%cd computer-vision-term-project
-!pip install -r requirements.txt
-import os; os.environ["CVTP_DATA_ROOT"] = "/content/drive/MyDrive/cvtp/data"
+import os
+os.environ["CVTP_DATA_ROOT"] = "/content/drive/MyDrive/cvtp/data"
 ```
+
+드라이브 링크와 계정 정보는 README와 코드에 적지 않습니다. 이 저장소를 받은 컴퓨터에서는 Google Drive 동기화 폴더를 찾지 못했으므로, 위 경로는 예시입니다.
+
+## 실행
+
+처음 볼 명령 목록:
+
+```powershell
+python -m src.pipeline commands
+```
+
+| 하고 싶은 일 | 명령 |
+|---|---|
+| 단일·폴더 채점 시도 | `python -m src.pipeline score --image 사진.jpg --model1-checkpoint 체크포인트.pth` |
+| 모델 1 학습 / 추론 / 평가 | `python -m src.models.model1_full_image.train`, `predict`, `evaluate` |
+| 모델 2 학습 / 평가 | `python -m src.models.model2_memo.train`, `evaluate` |
+| 모델 3 기준 저장 후 판정 | `src/models/model3_TrainingFree`에서 `python detect.py calibrate`, `predict` |
+| 데이터셋 평가표 | `python -m src.evaluation.run` |
+| 후처리와 분할 | `python -m src.preprocess.metadata`, `postprocess`, `split` |
+
+체크포인트나 모델 3의 실제 사진 기준 파일이 없으면 점수를 만들지 않고 오류로 남깁니다. 모델 1 확률(높을수록 가짜)과 모델 3 백분위(높을수록 실제)는 방향이 달라, 평균을 최종 점수로 쓰지 않습니다.
+
+통합 과정과 아직 확인하지 못한 항목은 [docs/INTEGRATION_REPORT.md](docs/INTEGRATION_REPORT.md)에 있습니다.
 
 
 ## 모델 1 (전체 생성 판별)
@@ -90,3 +121,7 @@ import os; os.environ["CVTP_DATA_ROOT"] = "/content/drive/MyDrive/cvtp/data"
 [src/models/model1_full_image/README.md](src/models/model1_full_image/README.md)에 있습니다.
 개발 과정과 실험 결과는 [DEVELOPMENT_LOG.md](src/models/model1_full_image/DEVELOPMENT_LOG.md)에 있습니다.
 팀 데이터 학습 설정은 `configs/model1_team.yaml`입니다.
+
+## 모델 2 (메모 영역)
+
+메모 글자 영역을 잘라 진짜와 가짜를 구분합니다. 학습과 평가에는 체크포인트와 박스 정보가 필요합니다. 사용법은 [src/models/model2_memo/README.md](src/models/model2_memo/README.md), 설정은 `configs/model2_memo.yaml`입니다.
