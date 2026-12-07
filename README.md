@@ -228,7 +228,7 @@ flowchart TB
 ### ✏️ 생성 · 후처리 · 평가
 
 | 단계 | 하는 일 | 위치 |
-| --- | --- | --- |
+| ----------- | --- | --- |
 | 가짜 A | 메모 영역을 고칩니다. | `src/generation`, `metadata/fake_mapping_A.csv` |
 | 가짜 B | 제품 영역을 고칩니다. SDXL과 Qwen 결과를 함께 둡니다. | `metadata/fake_mapping_B.csv`, `metadata/fake_mapping_B_qwen.csv` |
 | 가짜 C | 텍스트로 이미지를 만듭니다. | `metadata/fake_mapping_C.csv` |
