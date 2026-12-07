@@ -38,6 +38,11 @@
 <p align="center">
   <b>촬영 → 가짜 생성 → 탐지 모델 → 평가</b><br/>
   팀 시연 영상
+  
+
+https://github.com/user-attachments/assets/ff1a2a3e-e891-4c40-bb20-b1b0b9507b2d
+
+
 </p>
 <p align="center">
   전체 데모 영상: <a href="docs/demo.mp4">demo</a>
