@@ -44,9 +44,6 @@ https://github.com/user-attachments/assets/ff1a2a3e-e891-4c40-bb20-b1b0b9507b2d
 
 
 </p>
-<p align="center">
-  전체 데모 영상: <a href="docs/demo.mp4">demo</a>
-</p>
 
 ---
 
