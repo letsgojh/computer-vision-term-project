@@ -36,14 +36,12 @@
 ## 🎥 Demo Preview
 
 <p align="center">
-  <video src="docs/demo.mp4" width="850" controls></video>
+  <img src="docs/demo.gif" width="850" alt="팀 시연 영상">
 </p>
 <p align="center">
   <b>촬영 → 가짜 생성 → 탐지 모델 → 평가</b><br/>
-  팀 시연 영상
-</p>
-<p align="center">
-  영상이 재생되지 않으면 <a href="docs/demo.mp4">docs/demo.mp4</a>를 직접 엽니다.
+  팀 시연 영상. GitHub README는 mp4를 재생하지 않아서 GIF로 보여 줍니다.<br/>
+  원본 영상은 <a href="docs/demo.mp4">docs/demo.mp4</a>입니다.
 </p>
 
 ---
