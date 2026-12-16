@@ -387,7 +387,7 @@ python -m pytest src/models/model3_TrainingFree/tests/test_scores.py -q
 | 후처리 · split | `feat/TaeiKim-preprocess-split` |
 | 촬영 가이드 | `feat/TaeiKim-shooting-guide` |
 
-확인용으로 모은 브랜치는 [`feat/SangyounLee-integration`](https://github.com/letsgojh/computer-vision-term-project/tree/feat/SangyounLee-integration)입니다. `main`에는 아직 합치지 않았습니다.
+확인용으로 모은 브랜치는 [`feat/SangyounLee-integration`](https://github.com/letsgojh/computer-vision-term-project/tree/feat/SangyounLee-integration)입니다.
 
 ---
 
@@ -404,8 +404,6 @@ python -m pytest src/models/model3_TrainingFree/tests/test_scores.py -q
 
 <div align="center">
 
-### 촬영하고, 가짜를 만들고, 세 모델로 가려 냅니다.
-
-**Real · Fake A · Fake B · Fake C**
+### 촬영한 사진과 AI로 생성한 이미지를 모델들로 구분합니다.
 
 </div>
